@@ -1,0 +1,34 @@
+{
+  "todos": [
+    {
+      "id": "1",
+      "title": "Buy groceries",
+      "description": "Milk, Bread, Butter, Cheese",
+      "completed": false
+    },
+    {
+      "id": "2",
+      "title": "Learn React Native",
+      "description": "Build a Todo app",
+      "completed": true
+    },
+    {
+      "id": "5d31",
+      "title": "Hello",
+      "description": "World",
+      "completed": true
+    },
+    {
+      "id": "5474",
+      "title": "Make Again",
+      "description": "Again",
+      "completed": true
+    },
+    {
+      "id": "f284",
+      "title": "W",
+      "description": "W",
+      "completed": false
+    }
+  ]
+}

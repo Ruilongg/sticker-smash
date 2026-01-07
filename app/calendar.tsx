@@ -1,0 +1,188 @@
+import { useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  Modal,
+  TextInput,
+  Alert,
+  FlatList,
+} from "react-native";
+
+import { styles } from "./calendar.styles";
+
+import TodoCard from "../components/TodoCard";
+import { useAddTodo, useTodos } from "../hooks/useTodos";
+
+type FilterType = "all" | "active" | "completed";
+
+export default function CalendarScreen() {
+  const [filter, setFilter] = useState<FilterType>("all");
+
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+
+  // ✅ React Query
+  const { data: todos = [], isLoading, isError } = useTodos();
+  const addTodoMutation = useAddTodo();
+
+  const handleAddTodo = async () => {
+    const trimmedTitle = title.trim();
+    const trimmedDesc = description.trim();
+
+    if (!trimmedTitle || !trimmedDesc) {
+      Alert.alert("Validation", "Please enter title and description.");
+      return;
+    }
+
+    try {
+      await addTodoMutation.mutateAsync({
+        title: trimmedTitle,
+        description: trimmedDesc,
+        completed: false,
+      });
+
+      // reset + close
+      setTitle("");
+      setDescription("");
+      setIsModalVisible(false);
+    } catch (err) {
+      console.error(err);
+      Alert.alert("Error", "Failed to add todo. Check json-server is running.");
+    }
+  };
+
+  // counts
+  const totalCount = todos.length;
+  const activeCount = useMemo(
+    () => todos.filter((t) => !t.completed).length,
+    [todos]
+  );
+  const completedCount = useMemo(
+    () => todos.filter((t) => t.completed).length,
+    [todos]
+  );
+
+  // filtered list
+  const filteredTodos = useMemo(() => {
+    if (filter === "active") return todos.filter((t) => !t.completed);
+    if (filter === "completed") return todos.filter((t) => t.completed);
+    return todos;
+  }, [todos, filter]);
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.header}>Calendar (Todo)</Text>
+
+      <Pressable
+        style={styles.addButton}
+        onPress={() => setIsModalVisible(true)}
+      >
+        <Text style={styles.addButtonText}>+ Add Todo</Text>
+      </Pressable>
+
+      {/* Filter Buttons */}
+      <View style={styles.filterRow}>
+        <Pressable
+          style={[styles.filterBtn, filter === "all" && styles.filterActive]}
+          onPress={() => setFilter("all")}
+        >
+          <Text
+            style={[
+              styles.filterText,
+              filter === "all" && styles.filterTextActive,
+            ]}
+          >
+            All ({totalCount})
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={[styles.filterBtn, filter === "active" && styles.filterActive]}
+          onPress={() => setFilter("active")}
+        >
+          <Text
+            style={[
+              styles.filterText,
+              filter === "active" && styles.filterTextActive,
+            ]}
+          >
+            Active ({activeCount})
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={[
+            styles.filterBtn,
+            filter === "completed" && styles.filterActive,
+          ]}
+          onPress={() => setFilter("completed")}
+        >
+          <Text
+            style={[
+              styles.filterText,
+              filter === "completed" && styles.filterTextActive,
+            ]}
+          >
+            Completed ({completedCount})
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* loading / error states */}
+      {isLoading && <Text style={styles.infoText}>Loading...</Text>}
+      {isError && <Text style={styles.infoText}>Failed to load todos.</Text>}
+
+      {/* Add Todo Modal */}
+      <Modal visible={isModalVisible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <Text style={styles.modalTitle}>Add New Todo</Text>
+
+            <TextInput
+              placeholder="Title"
+              value={title}
+              onChangeText={setTitle}
+              style={styles.input}
+            />
+
+            <TextInput
+              placeholder="Description"
+              value={description}
+              onChangeText={setDescription}
+              style={[styles.input, { height: 100 }]}
+              multiline
+            />
+
+            <View style={styles.modalActions}>
+              <Pressable
+                style={[styles.actionBtn, styles.cancelBtn]}
+                onPress={() => setIsModalVisible(false)}
+              >
+                <Text>Cancel</Text>
+              </Pressable>
+
+              <Pressable
+                style={[styles.actionBtn, styles.submitBtn]}
+                onPress={handleAddTodo}
+                disabled={addTodoMutation.isPending}
+              >
+                <Text style={{ color: "white", fontWeight: "700" }}>
+                  {addTodoMutation.isPending ? "Adding..." : "Add Todo"}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <FlatList
+        data={filteredTodos}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => <TodoCard todo={item} />}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      />
+    </View>
+  );
+}
