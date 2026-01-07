@@ -2,16 +2,16 @@ import { useMemo, useState } from "react";
 import {
   View,
   Text,
-  StyleSheet,
-  FlatList,
   Pressable,
   Modal,
   TextInput,
   Alert,
+  FlatList,
 } from "react-native";
 
+import { styles } from "./calendar.styles";
+
 import TodoCard from "../components/TodoCard";
-import { Todo } from "../types/todo";
 import { useAddTodo, useTodos } from "../hooks/useTodos";
 
 type FilterType = "all" | "active" | "completed";
@@ -43,6 +43,7 @@ export default function CalendarScreen() {
         completed: false,
       });
 
+      // reset + close
       setTitle("");
       setDescription("");
       setIsModalVisible(false);
@@ -81,7 +82,7 @@ export default function CalendarScreen() {
         <Text style={styles.addButtonText}>+ Add Todo</Text>
       </Pressable>
 
-      {/* ✅ Step 4: Filter Buttons */}
+      {/* Filter Buttons */}
       <View style={styles.filterRow}>
         <Pressable
           style={[styles.filterBtn, filter === "all" && styles.filterActive]}
@@ -98,10 +99,7 @@ export default function CalendarScreen() {
         </Pressable>
 
         <Pressable
-          style={[
-            styles.filterBtn,
-            filter === "active" && styles.filterActive,
-          ]}
+          style={[styles.filterBtn, filter === "active" && styles.filterActive]}
           onPress={() => setFilter("active")}
         >
           <Text
@@ -132,11 +130,9 @@ export default function CalendarScreen() {
         </Pressable>
       </View>
 
-      {/* ✅ loading / error states */}
+      {/* loading / error states */}
       {isLoading && <Text style={styles.infoText}>Loading...</Text>}
-      {isError && (
-        <Text style={styles.infoText}>Failed to load todos.</Text>
-      )}
+      {isError && <Text style={styles.infoText}>Failed to load todos.</Text>}
 
       {/* Add Todo Modal */}
       <Modal visible={isModalVisible} transparent animationType="slide">
@@ -190,99 +186,3 @@ export default function CalendarScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: "#f2f2f2",
-  },
-  header: {
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 12,
-  },
-
-  addButton: {
-    backgroundColor: "#1976d2",
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  addButtonText: {
-    color: "white",
-    fontWeight: "700",
-  },
-
-  infoText: {
-    marginBottom: 12,
-    color: "#333",
-  },
-
-  // filter styles
-  filterRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: 16,
-  },
-  filterBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 8,
-    backgroundColor: "#e0e0e0",
-    alignItems: "center",
-  },
-  filterActive: {
-    backgroundColor: "#1976d2",
-  },
-  filterText: {
-    fontWeight: "600",
-    color: "#111",
-  },
-  filterTextActive: {
-    color: "white",
-  },
-
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.3)",
-    justifyContent: "flex-end",
-  },
-  modalBox: {
-    backgroundColor: "white",
-    padding: 16,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    marginBottom: 12,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 12,
-    backgroundColor: "white",
-  },
-  modalActions: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  actionBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  cancelBtn: {
-    backgroundColor: "#eee",
-  },
-  submitBtn: {
-    backgroundColor: "#1976d2",
-  },
-});
